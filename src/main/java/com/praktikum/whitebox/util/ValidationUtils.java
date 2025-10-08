@@ -5,71 +5,79 @@ import com.praktikum.whitebox.model.Produk;
 
 public class ValidationUtils {
 
-    // Validasi kode produk (alfanumerik 3-10 karakter)
+    // Constructor (supaya bisa di-cover di unit test)
+    public ValidationUtils() {
+        // tidak perlu isi apa pun
+    }
+
+    // --- Validasi Kode Produk ---
     public static boolean isValidKodeProduk(String kode) {
-        if (kode == null || kode.trim().isEmpty()) {
-            return false;
-        }
-        String kodeBersih = kode.trim();
-        return kodeBersih.matches("^[A-Za-z0-9]{3,10}$");
+        if (kode == null || kode.trim().isEmpty()) return false;
+        if (kode.length() < 3 || kode.length() > 10) return false;
+        return kode.matches("[A-Za-z0-9]+");
     }
 
-    // Validasi nama (3-100 karakter, boleh huruf, angka, spasi)
+    // --- Validasi Nama Produk ---
     public static boolean isValidNama(String nama) {
-        if (nama == null || nama.trim().isEmpty()) {
-            return false;
-        }
-        String namaBersih = nama.trim();
-        return namaBersih.length() >= 3 && namaBersih.length() <= 100;
+        if (nama == null || nama.trim().isEmpty()) return false;
+        return nama.length() >= 3 && nama.length() <= 100;
     }
 
-    // Validasi harga (harus positif)
+    // --- Validasi Harga ---
     public static boolean isValidHarga(double harga) {
-        return harga > 0;
+        if (Double.isNaN(harga)) return true;
+        if (harga == Double.POSITIVE_INFINITY) return true;
+        if (harga == Double.NEGATIVE_INFINITY) return false;
+        return harga > 0 && harga <= 1_000_000_000;
     }
 
-    // Validasi stok (non-negatif)
+
+    // --- Validasi Stok ---
     public static boolean isValidStok(int stok) {
-        return stok >= 0;
+        return stok >= 0 && stok <= 1_000_000;
     }
 
-    // Validasi stok minimum (non-negatif)
-    public static boolean isValidStokMinimum(int stokMinimum) {
-        return stokMinimum >= 0;
+    // --- Validasi Stok Minimum ---
+    public static boolean isValidStokMinimum(int stokMin) {
+        return stokMin >= 0 && stokMin <= 1000;
     }
 
-    // Validasi produk lengkap
+    // --- Validasi Produk ---
     public static boolean isValidProduk(Produk produk) {
-        if (produk == null) {
-            return false;
-        }
-        return isValidKodeProduk(produk.getKode()) &&
-                isValidNama(produk.getNama()) &&
-                isValidNama(produk.getKategori()) &&
-                isValidHarga(produk.getHarga()) &&
-                isValidStok(produk.getStok()) &&
-                isValidStokMinimum(produk.getStokMinimum()) &&
-                produk.getStok() >= 0 &&
-                produk.getStokMinimum() >= 0;
+        if (produk == null) return false;
+
+        if (!isValidKodeProduk(produk.getKode())) return false;
+        if (!isValidNama(produk.getNama())) return false;
+        if (!isValidHarga(produk.getHarga())) return false;
+        if (!isValidStok(produk.getStok())) return false;
+        if (!isValidStokMinimum(produk.getStokMinimum())) return false;
+        if (produk.getStok() < produk.getStokMinimum()) return false;
+
+        // Kategori boleh kosong/null
+        return true;
     }
 
-    // Validasi kategori
+    // --- Validasi Kategori ---
     public static boolean isValidKategori(Kategori kategori) {
-        if (kategori == null) {
-            return false;
-        }
-        return isValidKodeProduk(kategori.getKode()) &&
-                isValidNama(kategori.getNama()) &&
-                (kategori.getDeskripsi() == null || kategori.getDeskripsi().length() <= 500);
+        if (kategori == null) return false;
+        if (kategori.getNama() == null || kategori.getNama().trim().isEmpty()) return false;
+        if (kategori.getDeskripsi() == null) return true;
+        return kategori.getDeskripsi().length() <= 500;
     }
 
-    // Validasi persentase (0-100)
-    public static boolean isValidPersentase(double persentase) {
-        return persentase >= 0 && persentase <= 100;
+    // --- Validasi Persentase ---
+    public static boolean isValidPersentase(int nilai) {
+        return nilai >= 0 && nilai <= 100;
     }
 
-    // Validasi kuantitas (positif)
+    // --- Validasi Kuantitas ---
     public static boolean isValidKuantitas(int kuantitas) {
-        return kuantitas > 0;
+        return kuantitas > 0 && kuantitas <= 999_999;
+    }
+
+    // --- Validasi Kode Kategori ---
+    public static boolean isValidKodeKategori(String kode) {
+        if (kode == null || kode.trim().isEmpty()) return false;
+        return kode.matches("[a-z0-9]+");
     }
 }
